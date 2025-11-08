@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="dark light">
+  <title>PABLO VPN — Быстрый, безопасный, простой</title>
+  <meta name="description" content="PABLO VPN — минималистичный, современный, быстрый и безопасный VPN с акцентными градиентами и плавными анимациями." />
+
+  <!-- System font stack with SF Pro / San Francisco priority -->
+  <style>
+    /* ---------------------------
+       Design Tokens and Resets
+       --------------------------- */
+    :root {
+      /* Colors: dark theme */
+      --bg: #0b0f14; /* deep ink */
+      --bg-elev: #121720; /* elevated surfaces */
+      --text: #ffffff;
+      --muted: #c9d1d9;
+      --link: #a0f0ff;
+
+      /* Gradients */
+      --grad-1: linear-gradient(135deg, #7a41ff 0%, #40e0d0 100%);
+      --grad-2: linear-gradient(135deg, rgba(122,65,255,0.35), rgba(64,224,208,0.35));
+      --accent-purple: #7a41ff;
+      --accent-teal: #40e0d0;
+
+      /* Glass/blur */
+      --glass-bg: rgba(18, 23, 32, 0.55);
+      --glass-border: rgba(255, 255, 255, 0.08);
+      --glass-blur: 16px;
+
+      /* Shadows */
+      --shadow-1: 0 10px 30px rgba(0,0,0,0.35);
+      --shadow-2: 0 30px 60px rgba(64, 224, 208, 0.08), 0 20px 40px rgba(122,65,255,0.12);
+
+      /* Radii and layout */
+      --radius-1: 12px;
+      --radius-2: 18px;
+      --radius-pill: 999px;
+
+      /* Transitions/animation */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-in: cubic-bezier(0.36, 0, 0.66, -0.56);
+      --dur-1: 220ms;
+      --dur-2: 480ms;
+      --dur-3: 800ms;
+
+      /* Typography */
+      --f-title: 54px;
+      --f-subtitle: 20px;
+      --f-h2: 36px;
+      --f-h3: 24px;
+      --f-body: 16px;
+      --f-small: 14px;
+
+      /* Spacing */
+      --space-1: 8px;
+      --space-2: 12px;
+      --space-3: 16px;
+      --space-4: 24px;
+      --space-5: 32px;
+      --space-6: 48px;
+      --space-7: 64px;
+      --space-8: 96px;
+      --space-9: 144px;
+    }
+
+    /* Light theme overrides */
+    :root[data-theme="light"] {
+      --bg: #f7f9fc;
+      --bg-elev: #ffffff;
+      --text: #0b0f14;
+      --muted: #374151;
+      --link: #5e3ad8;
+
+      --glass-bg: rgba(255, 255, 255, 0.65);
+      --glass-border: rgba(11, 15, 20, 0.06);
+      --shadow-1: 0 10px 30px rgba(11, 15, 20, 0.08);
+      --shadow-2: 0 30px 60px rgba(64, 224, 208, 0.12), 0 20px 40px rgba(122,65,255,0.1);
+    }
+
+    /* CSS Reset (minimal) */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+                   "San Francisco", "Helvetica Neue", Helvetica, Arial, system-ui, Roboto, "Segoe UI", "Inter", sans-serif;
+      color: var(--text);
+      background: radial-gradient(1200px 800px at 80% 10%, rgba(122,65,255,0.10) 0%, transparent 55%),
+                  radial-gradient(900px 600px at 20% 80%, rgba(64,224,208,0.10) 0%, transparent 60%), var(--bg);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; }
+    ::selection { background: rgba(122,65,255,0.25); color: var(--text); }
+
+    /* --------------
+       Global layout
+       -------------- */
+    .container {
+      width: min(1200px, 92vw);
+      margin: 0 auto;
+    }
+
+    /* ----------------
+       Animated backdrop
+       ---------------- */
+    .bg-orb {
+      position: fixed;
+      inset: -30vmax;
+      filter: blur(70px);
+      z-index: -2;
+      pointer-events: none;
+      background:
+        radial-gradient(closest-side at 20% 30%, rgba(122,65,255,0.25), transparent 70%),
+        radial-gradient(closest-side at 80% 70%, rgba(64,224,208,0.25), transparent 65%);
+      animation: orbFloat var(--dur-3) linear infinite alternate;
+    }
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.6; }
+      100% { transform: translate3d(2vw, -1.5vh, 0) scale(1.02); opacity: 0.8; }
+    }
+
+    /* -------------
+       Glass surface
+       ------------- */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-1), var(--shadow-2);
+    }
+
+    /* -----------
+       Header bar
+       ----------- */
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 1000;
+      transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
+    }
+    .header-surface {
+      margin: var(--space-2) auto;
+      width: min(1200px, 92vw);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-pill);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--grad-1);
+      box-shadow: 0 12px 22px rgba(122,65,255,0.25), 0 8px 16px rgba(64,224,208,0.18);
+      position: relative;
+      overflow: hidden;
+    }
+    .logo::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(35px 25px at 70% 10%, rgba(255,255,255,0.28), transparent);
+      filter: blur(6px);
+    }
+    .brand-name {
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      font-size: 18px;
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: var(--space-4);
+    }
+    .nav-link {
+      color: var(--muted);
+      font-size: var(--f-small);
+      transition: color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+    }
+    .nav-link:hover { color: var(--text); transform: translateY(-1px); }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 18px;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-pill);
+      color: var(--text);
+      background: transparent;
+      cursor: pointer;
+      transition: transform var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+      will-change: transform;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-primary {
+      background: var(--grad-1);
+      box-shadow: 0 18px 36px rgba(122,65,255,0.25), 0 12px 24px rgba(64,224,208,0.18);
+      border-color: transparent;
+    }
+    .btn-outline {
+      background: var(--glass-bg);
+    }
+    .btn-ghost {
+      border-color: transparent;
+      color: var(--muted);
+    }
+    .cta {
+      font-weight: 600;
+    }
+
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px;
+      gap: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+    }
+    .segmented .seg {
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+    }
+    .segmented .seg.active {
+      color: var(--text);
+      background: var(--grad-2);
+    }
+
+    .theme-toggle {
+      position: relative;
+      width: 56px;
+      height: 32px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      gap: 8px;
+    }
+    .theme-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--grad-1);
+      box-shadow: 0 10px 20px rgba(122,65,255,0.25), 0 8px 16px rgba(64,224,208,0.14);
+      transform: translateX(0);
+      transition: transform var(--dur-2) var(--ease-out);
+    }
+    :root[data-theme="light"] .theme-dot {
+      transform: translateX(22px);
+    }
+
+    /* -----------
+       Scroll hide
+       ----------- */
+    .header-hide {
+      transform: translateY(-100%);
+    }
+
+    /* ----
+       Hero
+       ---- */
+    .hero {
+      position: relative;
+      padding-top: 140px;
+      padding-bottom: var(--space-8);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: var(--space-7);
+      align-items: center;
+    }
+    .hero-title {
+      font-size: clamp(38px, 7vw, var(--f-title));
+      line-height: 1.04;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin: 0 0 var(--space-4);
+      background: var(--grad-1);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 10px 24px rgba(122,65,255,0.12));
+    }
+    .hero-sub {
+      font-size: clamp(16px, 2.2vw, var(--f-subtitle));
+      color: var(--muted);
+      margin-bottom: var(--space-6);
+      max-width: 60ch;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+    .hero-card {
+      position: relative;
+      border-radius: var(--radius-2);
+      overflow: hidden;
+      padding: var(--space-6);
+    }
+    .hero-blur {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(500px 300px at 10% 15%, rgba(122,65,255,0.25), transparent 70%),
+                  radial-gradient(600px 300px at 80% 80%, rgba(64,224,208,0.22), transparent 60%);
+      filter: blur(30px);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+    .hero-visual {
+      position: relative;
+      z-index: 1;
+      min-height: 340px;
+      display: grid;
+      place-items: center;
+    }
+    .device {
+      width: 88%;
+      max-width: 520px;
+      aspect-ratio: 16/10;
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.12), rgba(255,255,255,0)),
+        var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-2);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      overflow: hidden;
+      position: relative;
+      transform: perspective(900px) rotateX(6deg) rotateY(-8deg);
+      transition: transform var(--dur-2) var(--ease-out);
+      animation: hoverFloat 6s ease-in-out infinite;
+    }
+    .device:hover { transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateY(-2px); }
+    @keyframes hoverFloat {
+      0% { transform: perspective(900px) rotateX(6deg) rotateY(-8deg) translateY(0); }
+      50% { transform: perspective(900px) rotateX(5deg) rotateY(-6deg) translateY(-3px); }
+      100% { transform: perspective(900px) rotateX(6deg) rotateY(-8deg) translateY(0); }
+    }
+    .device-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--muted);
+      border-bottom: 1px solid var(--glass-border);
+    }
+    .device-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--grad-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 12px;
+      box-shadow: 0 10px 22px rgba(122,65,255,0.2);
+    }
+    .device-body {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .device-card {
+      border-radius: 16px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      padding: 14px;
+    }
+    .device-card h4 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+    .chart {
+      height: 92px;
+      border-radius: 12px;
+      background: radial-gradient(200px 80px at 30% 40%, rgba(122,65,255,0.25), rgba(64,224,208,0.18));
+      position: relative;
+      overflow: hidden;
+    }
+    .chart::before, .chart::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 120%;
+      height: 2px;
+      background: rgba(255,255,255,0.08);
+      transform: translateY(-50%);
+    }
+    .chart::after { top: 70%; }
+    .chart-line {
+      position: absolute;
+      bottom: 16px;
+      left: 0;
+      height: 2px;
+      width: 100%;
+      background: linear-gradient(90deg, rgba(122,65,255,0.9), rgba(64,224,208,0.9));
+      transform: translateX(-100%);
+      animation: chartSlide 7s var(--ease-out) infinite;
+    }
+    @keyframes chartSlide {
+      0% { transform: translateX(-100%); opacity: 0.7; }
+      20% { opacity: 1; }
+      100% { transform: translateX(0%); opacity: 1; }
+    }
+    .status {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent-teal);
+      box-shadow: 0 0 0 0 rgba(64,224,208,0.7);
+      animation: pulseDot 2.6s infinite;
+    }
+    @keyframes pulseDot {
+      0% { box-shadow: 0 0 0 0 rgba(64,224,208,0.7); }
+      70% { box-shadow: 0 0 0 14px rgba(64,224,208,0); }
+      100% { box-shadow: 0 0 0 0 rgba(64,224,208,0); }
+    }
+
+    /* -------------------
+       Scroll reveal base
+       ------------------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+      filter: saturate(0.85) blur(2px);
+      transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), filter var(--dur-2) var(--ease-out);
+      will-change: opacity, transform, filter;
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: saturate(1) blur(0);
+    }
+
+    /* -------------
+       Features grid
+       ------------- */
+    .section {
+      position: relative;
+      padding: var(--space-8) 0;
+    }
+    .section-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-bottom: var(--space-6);
+    }
+    .section-eyebrow {
+      display: inline-block;
+      font-size: 13px;
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--grad-2);
+      color: var(--text);
+      border: 1px solid var(--glass-border);
+    }
+    .section-title {
+      font-size: var(--f-h2);
+      font-weight: 800;
+      letter-spacing: -0.2px;
+      margin: var(--space-3) 0 0 0;
+      background: var(--grad-1);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .section-desc {
+      color: var(--muted);
+      max-width: 62ch;
+      font-size: var(--f-subtitle);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: var(--space-5);
+    }
+    .card {
+      position: relative;
+      border-radius: var(--radius-2);
+      padding: var(--space-5);
+      overflow: hidden;
+    }
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(300px 180px at 20% 20%, rgba(122,65,255,0.18), transparent 60%),
+                  radial-gradient(260px 160px at 80% 80%, rgba(64,224,208,0.16), transparent 60%);
+      filter: blur(24px);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+    .card.glass { border: 1px solid var(--glass-border); }
+    .icon-wrap {
+      width: 54px; height: 54px;
+      display: grid; place-items: center;
+      border-radius: 16px;
+      background: var(--grad-1);
+      box-shadow: 0 18px 36px rgba(122,65,255,0.25), 0 12px 24px rgba(64,224,208,0.18);
+      margin-bottom: var(--space-4);
+    }
+    .card h3 {
+      font-size: var(--f-h3);
+      margin: 0 0 var(--space-3);
+    }
+    .card p {
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* -----------
+       Pricing
+       ----------- */
+    .pricing {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-5);
+    }
+    .plan {
+      border-radius: var(--radius-2);
+      padding: var(--space-6);
+      position: relative;
+      overflow: hidden;
+    }
+    .plan::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(420px 220px at 80% 20%, rgba(122,65,255,0.22), transparent 62%),
+                  radial-gradient(420px 220px at 20% 80%, rgba(64,224,208,0.2), transparent 62%);
+      filter: blur(30px);
+      pointer-events: none;
+    }
+    .plan-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      margin-bottom: var(--space-4);
+    }
+    .plan-name {
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .plan-badge {
+      padding: 8px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--grad-2);
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--glass-border);
+    }
+    .plan-price {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      margin-bottom: var(--space-3);
+    }
+    .plan-period { color: var(--muted); font-size: 14px; }
+    .plan-feats {
+      margin: var(--space-4) 0 var(--space-5);
+      display: grid;
+      gap: 10px;
+    }
+    .feat-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .check {
+      width: 18px; height: 18px;
+      border-radius: 6px;
+      background: var(--grad-1);
+      box-shadow: 0 10px 20px rgba(122,65,255,0.25);
+      display: grid;
+      place-items: center;
+    }
+    .plan-actions {
+      display: flex;
+      gap: var(--space-3);
+      flex-wrap: wrap;
+    }
+
+    /* --------
+       Trust/FAQ
+       -------- */
+    .trust-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: var(--space-6);
+      align-items: start;
+    }
+    .testimonials {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-5);
+    }
+    .testimonial {
+      border-radius: var(--radius-2);
+      padding: var(--space-5);
+      position: relative;
+      overflow: hidden;
+    }
+    .testimonial::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(300px 180px at 20% 20%, rgba(122,65,255,0.18), transparent 60%),
+                  radial-gradient(260px 160px at 80% 80%, rgba(64,224,208,0.16), transparent 60%);
+      filter: blur(24px);
+      opacity: 0.8;
+      pointer-events: none;
+    }
+    .t-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: var(--space-3);
+    }
+    .avatar {
+      width: 42px; height: 42px;
+      border-radius: 50%;
+      background: var(--grad-1);
+      box-shadow: var(--shadow-1);
+      position: relative;
+      overflow: hidden;
+    }
+    .avatar::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(22px 12px at 60% 10%, rgba(255,255,255,0.34), transparent);
+      filter: blur(6px);
+    }
+    .t-name {
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .t-role {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .t-body {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .faq {
+      border-radius: var(--radius-2);
+      overflow: hidden;
+    }
+    .faq-item {
+      border-bottom: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+    }
+    .faq-q {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-4);
+      cursor: pointer;
+    }
+    .faq-q h4 {
+      margin: 0;
+      font-size: 16px;
+    }
+    .faq-a {
+      padding: 0 var(--space-4) var(--space-4);
+      color: var(--muted);
+      line-height: 1.7;
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows var(--dur-2) var(--ease-out), padding var(--dur-2) var(--ease-out);
+    }
+    .faq-a > div {
+      overflow: hidden;
+    }
+    .faq-item.open .faq-a {
+      grid-template-rows: 1fr;
+      padding-top: 0;
+    }
+    .faq-icon {
+      width: 28px; height: 28px;
+      border-radius: 8px;
+      background: var(--grad-2);
+      display: grid; place-items: center;
+      transition: transform var(--dur-1) var(--ease-out);
+    }
+    .faq-item.open .faq-icon { transform: rotate(45deg); }
+
+    /* ----------
+       Download
+       ---------- */
+    .download {
+      position: relative;
+      border-radius: var(--radius-2);
+      padding: var(--space-7);
+      overflow: hidden;
+    }
+    .download::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(800px 400px at 20% 30%, rgba(122,65,255,0.24), transparent 70%),
+                  radial-gradient(800px 400px at 80% 70%, rgba(64,224,208,0.22), transparent 70%);
+      filter: blur(40px);
+      opacity: 0.9;
+    }
+    .download-inner { position: relative; z-index: 1; }
+    .dl-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+    }
+    .dl-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .dl-badge i {
+      width: 18px; height: 18px;
+      border-radius: 6px;
+      background: var(--grad-1);
+      box-shadow: var(--shadow-1);
+    }
+
+    /* ------
+       Footer
+       ------ */
+    footer {
+      padding: var(--space-7) 0 var(--space-6);
+    }
+    .footer-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-6);
+      align-items: center;
+    }
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+    }
+    .copyright {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer-links {
+      display: flex;
+      justify-content: end;
+      gap: var(--space-4);
+      color: var(--muted);
+    }
+    .footer-links a { transition: color var(--dur-1) var(--ease-out); }
+    .footer-links a:hover { color: var(--text); }
+
+    /* ------------------------
+       Responsive adjustments
+       ------------------------ */
+    @media (max-width: 1024px) {
+      .hero-grid { grid-template-columns: 1fr; }
+      .trust-grid { grid-template-columns: 1fr; }
+      .pricing { grid-template-columns: 1fr; }
+      .testimonials { grid-template-columns: 1fr; }
+      .footer-inner { grid-template-columns: 1fr; text-align: center; }
+      .footer-links { justify-content: center; }
+    }
+    @media (max-width: 640px) {
+      .section-desc { font-size: 16px; }
+      .header-inner { flex-wrap: wrap; }
+      nav { display: none; } /* minimalist on small screens */
+      .hero { padding-top: 120px; }
+      .device { width: 96%; }
+    }
+
+    /* -------------------
+       SVG Icon primitives
+       ------------------- */
+    .icon {
+      width: 24px; height: 24px;
+      filter: drop-shadow(0 6px 12px rgba(122,65,255,0.18));
+    }
+
+    /* --------------------------
+       Page entrance animations
+       -------------------------- */
+    .intro-fade {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: introFade var(--dur-3) var(--ease-out) forwards;
+    }
+    .intro-fade-delay-1 { animation-delay: 0.12s; }
+    .intro-fade-delay-2 { animation-delay: 0.22s; }
+    .intro-fade-delay-3 { animation-delay: 0.32s; }
+    .intro-fade-delay-4 { animation-delay: 0.42s; }
+
+    @keyframes introFade {
+      0% { opacity: 0; transform: translateY(12px) scale(0.98); filter: blur(2px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    /* -------------------
+       Gradient underline
+       ------------------- */
+    .grad-underline {
+      position: relative;
+      display: inline-block;
+    }
+    .grad-underline::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: -8px;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-purple), var(--accent-teal));
+      filter: blur(0.6px);
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated gradient backdrop -->
+  <div class="bg-orb" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header id="header">
+    <div class="header-surface glass intro-fade intro-fade-delay-1">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div class="brand-name">PABLO VPN</div>
+        </div>
+
+        <nav>
+          <a class="nav-link" href="#features" data-i18n="nav.features">Преимущества</a>
+          <a class="nav-link" href="#pricing" data-i18n="nav.pricing">Тарифы</a>
+          <a class="nav-link" href="#trust" data-i18n="nav.trust">Отзывы / FAQ</a>
+          <a class="nav-link" href="#download" data-i18n="nav.download">Скачать</a>
+        </nav>
+
+        <div class="actions">
+          <div class="segmented" role="tablist" aria-label="Language">
+            <button class="seg active" data-lang="ru" aria-selected="true">RU</button>
+            <button class="seg" data-lang="en" aria-selected="false">EN</button>
+            <button class="seg" data-lang="uk" aria-selected="false">UA</button>
+          </div>
+
+          <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+            <div class="theme-dot"></div>
+          </button>
+
+          <button class="btn btn-primary cta" data-i18n="header.cta">Подключиться</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero container">
+    <div class="hero-grid">
+      <div>
+        <h1 class="hero-title intro-fade intro-fade-delay-2" data-i18n="hero.title">
+          Мгновенная приватность и скорость без компромиссов
+        </h1>
+        <p class="hero-sub intro-fade intro-fade-delay-3" data-i18n="hero.subtitle">
+          PABLO VPN — минималистичный и мощный VPN‑клиент. Один клик — и ваше соединение защищено,
+          блокировки сняты, а скорость стабильна. Никакой лишней сложности.
+        </p>
+        <div class="hero-actions intro-fade intro-fade-delay-4">
+          <button class="btn btn-primary cta" data-i18n="hero.start">Начать</button>
+          <button class="btn btn-outline" data-scroll="#features" data-i18n="hero.more">Подробнее</button>
+        </div>
+      </div>
+
+      <div class="hero-card glass reveal">
+        <div class="hero-blur" aria-hidden="true"></div>
+        <div class="hero-visual">
+          <div class="device">
+            <div class="device-header">
+              <span data-i18n="hero.mock.title">PABLO VPN · Клиент</span>
+              <span class="device-pill">
+                <svg class="icon" viewBox="0 0 24 24" fill="none">
+                  <path d="M5 12h14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M12 5v14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span data-i18n="hero.mock.connected">Защита активна</span>
+              </span>
+            </div>
+            <div class="device-body">
+              <div class="device-card">
+                <h4 class="grad-underline" data-i18n="hero.mock.speed">Скорость</h4>
+                <div class="chart">
+                  <div class="chart-line"></div>
+                </div>
+                <div class="status">
+                  <div class="status-item"><span class="status-dot"></span><span data-i18n="hero.mock.lowLatency">Низкая задержка</span></div>
+                  <div class="status-item"><span class="status-dot" style="background: var(--accent-purple)"></span><span data-i18n="hero.mock.noLimits">Без ограничений</span></div>
+                </div>
+              </div>
+              <div class="device-card">
+                <h4 class="grad-underline" data-i18n="hero.mock.security">Безопасность</h4>
+                <div class="feat-item">
+                  <div class="check">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                      <path d="M5 12l4 4 10-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <span data-i18n="hero.mock.encryption">Шифрование 256‑бит</span>
+                </div>
+                <div class="feat-item">
+                  <div class="check">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                      <path d="M5 12l4 4 10-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <span data-i18n="hero.mock.nologs">Политика No‑Logs</span>
+                </div>
+                <div class="feat-item">
+                  <div class="check">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                      <path d="M5 12l4 4 10-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </div>
+                  <span data-i18n="hero.mock.killSwitch">Kill‑Switch</span>
+                </div>
+              </div>
+            </div>
+          </div><!-- device -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-eyebrow" data-i18n="features.eyebrow">Почему PABLO VPN</span>
+          <h2 class="section-title" data-i18n="features.title">Скорость, безопасность и простота</h2>
+        </div>
+        <p class="section-desc" data-i18n="features.desc">
+          Мы избавляем от лишних настроек. Всё работает из коробки: подключение за секунду, устойчивые сервера по всему миру,
+          аккуратный интерфейс и защита уровня «включил и забыл».
+        </p>
+      </div>
+
+      <div class="features">
+        <div class="card glass reveal">
+          <div class="icon-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none">
+              <path d="M4 12h16" stroke="white" stroke-width="2" stroke-linecap="round"/>
+              <path d="M12 6l6 6-6 6" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 data-i18n="features.speed.title">Сверхскорость</h3>
+          <p data-i18n="features.speed.text">
+            Протоколы нового поколения и оптимизированные маршруты обеспечивают стабильную скорость без падений — стримы и игры идут гладко.
+          </p>
+        </div>
+
+        <div class="card glass reveal">
+          <div class="icon-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none">
+              <path d="M12 3l7 4v5c0 5-7 9-7 9s-7-4-7-9V7l7-4z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 12l2 2 4-4" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <h3 data-i18n="features.security.title">Надёжная защита</h3>
+          <p data-i18n="features.security.text">
+            Современное шифрование, отсутствие логов и встроенный Kill‑Switch защищают вас от утечек и слежки.
+          </p>
+        </div>
+
+        <div class="card glass reveal">
+          <div class="icon-wrap">
+            <svg class="icon" viewBox="0 0 24 24" fill="none">
+              <path d="M7 8h10M7 12h10M7 16h8" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h3 data-i18n="features.simplicity.title">Максимальная простота</h3>
+          <p data-i18n="features.simplicity.text">
+            Один понятный экран, быстрые кнопки и аккуратные подсказки — подключайтесь без лишних кликов, всё удобно и логично.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section id="pricing" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-eyebrow" data-i18n="pricing.eyebrow">Тарифы</span>
+          <h2 class="section-title" data-i18n="pricing.title">Прозрачная цена — без сюрпризов</h2>
+        </div>
+        <p class="section-desc" data-i18n="pricing.desc">
+          Выберите удобный план: помесячно для гибкости или годовой с выгодной скидкой. Оформление занимает минуту, отменить можно в любой момент.
+        </p>
+      </div>
+
+      <div class="pricing">
+        <div class="plan glass reveal">
+          <div class="plan-header">
+            <div class="plan-name" data-i18n="pricing.monthly.name">Месячный план</div>
+            <div class="plan-badge" data-i18n="pricing.badge.flex">Гибкость</div>
+          </div>
+          <div class="plan-price" data-i18n="pricing.monthly.price">499 ₽</div>
+          <div class="plan-period" data-i18n="pricing.monthly.period">в месяц</div>
+          <div class="plan-feats">
+            <div class="feat-item">
+              <div class="check">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                  <path d="M5 12l4 4 10-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span data-i18n="pricing.feat.unlimited">Безлимитный трафик</span>
+            </div>
+            <div class="feat-item">
+              <div class="check">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                  <path d="M5 12l4 4 10-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span data-i18n="pricing.feat.servers">Сервера по всему миру</span>
+            </div>
+            <div class="feat-item">
+              <div class="check">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                  <path d="M5 12l4 4 10-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span data-i18n="pricing.feat.support">Приоритетная поддержка</span>
+            </div>
+          </div>
+          <div class="plan-actions">
+            <button class="btn btn-primary cta" data-i18n="pricing.monthly.cta">Купить месяц</button>
+            <button class="btn btn-outline" data-i18n="pricing.monthly.trial">Попробовать</button>
+          </div>
+        </div>
+
+        <div class="plan glass reveal">
+          <div class="plan-header">
+            <div class="plan-name" data-i18n="pricing.yearly.name">Годовой план</div>
+            <div class="plan-badge" data-i18n="pricing.badge.save">Экономия</div>
+          </div>
+          <div class="plan-price" data-i18n="pricing.yearly.price">3990 ₽</div>
+          <div class="plan-period" data-i18n="pricing.yearly.period">в год</div>
+          <div class="plan-feats">
+            <div class="feat-item">
+              <div class="check">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                  <path d="M5 12l4 4 10-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span data-i18n="pricing.feat.unlimited">Безлимитный трафик</span>
+            </div>
+            <div class="feat-item">
+              <div class="check">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                  <path d="M5 12l4 4 10-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span data-i18n="pricing.feat.servers">Сервера по всему миру</span>
+            </div>
+            <div class="feat-item">
+              <div class="check">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                  <path d="M5 12l4 4 10-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span data-i18n="pricing.feat.support">Приоритетная поддержка</span>
+            </div>
+            <div class="feat-item">
+              <div class="check">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none">
+                  <path d="M5 12l4 4 10-10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <span data-i18n="pricing.feat.discount">Скидка на продление</span>
+            </div>
+          </div>
+          <div class="plan-actions">
+            <button class="btn btn-primary cta" data-i18n="pricing.yearly.cta">Купить год</button>
+            <button class="btn btn-outline" data-i18n="pricing.yearly.trial">Попробовать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust / FAQ -->
+  <section id="trust" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <span class="section-eyebrow" data-i18n="trust.eyebrow">Доверие</span>
+          <h2 class="section-title" data-i18n="trust.title">Отзывы пользователей и FAQ</h2>
+        </div>
+        <p class="section-desc" data-i18n="trust.desc">
+          Мы внимательно относимся к обратной связи и прозрачности. Ниже — короткие отзывы и ответы на частые вопросы,
+          чтобы вы чувствовали себя уверенно.
+        </p>
+      </div>
+
+      <div class="trust-grid">
+        <div class="testimonials">
+          <div class="testimonial glass reveal">
+            <div class="t-head">
+              <div class="avatar" aria-hidden="true"></div>
+              <div>
+                <div class="t-name" data-i18n="trust.t1.name">Александр</div>
+                <div class="t-role" data-i18n="trust.t1.role">Фрилансер</div>
+              </div>
+            </div>
+            <div class="t-body" data-i18n="trust.t1.text">
+              «Стабильный VPN для работы и стримов. Подключение буквально в один клик, скорость не падает — это редкость».
+            </div>
+          </div>
+
+          <div class="testimonial glass reveal">
+            <div class="t-head">
+              <div class="avatar" aria-hidden="true"></div>
+              <div>
+                <div class="t-name" data-i18n="trust.t2.name">Мария</div>
+                <div class="t-role" data-i18n="trust.t2.role">Студентка</div>
+              </div>
+            </div>
+            <div class="t-body" data-i18n="trust.t2.text">
+              «Очень простой интерфейс. Ничего лишнего, всё ясно и понятно. Обожаю градиенты — выглядит космически!»
+            </div>
+          </div>
+
+          <div class="testimonial glass reveal">
+            <div class="t-head">
+              <div class="avatar" aria-hidden="true"></div>
+              <div>
+                <div class="t-name" data-i18n="trust.t3.name">Олег</div>
+                <div class="t-role" data-i18n="trust.t3.role">Геймер</div>
+              </div>
+            </div>
+            <div class="t-body" data-i18n="trust.t3.text">
+              «Пинг стабилен, пакетные потери минимальные. Для вечерних каток — то, что нужно. Рекомендую».
+            </div>
+          </div>
+
+          <div class="testimonial glass reveal">
+            <div class="t-head">
+              <div class="avatar" aria-hidden="true"></div>
+              <div>
+                <div class="t-name" data-i18n="trust.t4.name">Ирина</div>
+                <div class="t-role" data-i18n="trust.t4.role">Маркетолог</div>
+              </div>
+            </div>
+            <div class="t-body" data-i18n="trust.t4.text">
+              «Наконец-то VPN, который не мешает работе. Поддержка отвечает быстро, а годовая подписка недорогая».
+            </div>
+          </div>
+        </div>
+
+        <div class="faq glass reveal">
+          <div class="faq-item">
+            <div class="faq-q">
+              <h4 data-i18n="faq.q1">Как работает политика No‑Logs?</h4>
+              <div class="faq-icon">+</div>
+            </div>
+            <div class="faq-a"><div data-i18n="faq.a1">
+              Мы не сохраняем историю посещений, IP‑адреса или метаданные трафика. Сессии анонимны — аудит проводим регулярно.
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q">
+              <h4 data-i18n="faq.q2">Скорость падает при подключении?</h4>
+              <div class="faq-icon">+</div>
+            </div>
+            <div class="faq-a"><div data-i18n="faq.a2">
+              Мы используем современные протоколы и оптимизацию маршрутов. В большинстве случаев скорость остаётся стабильной для стримов и игр.
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q">
+              <h4 data-i18n="faq.q3">На каких устройствах работает?</h4>
+              <div class="faq-icon">+</div>
+            </div>
+            <div class="faq-a"><div data-i18n="faq.a3">
+              Приложения для Windows, macOS, iOS и Android. Также доступна конфигурация для Linux и роутеров.
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q">
+              <h4 data-i18n="faq.q4">Можно ли отменить подписку?</h4>
+              <div class="faq-icon">+</div>
+            </div>
+            <div class="faq-a"><div data-i18n="faq.a4">
+              Да, отмена доступна в любой момент в личном кабинете. Оставшееся время будет активно до окончания оплаченного периода.
+            </div></div>
+          </div>
+
+          <div class="faq-item">
+            <div class="faq-q">
+              <h4 data-i18n="faq.q5">Есть защита от утечек DNS и WebRTC?</h4>
+              <div class="faq-icon">+</div>
+            </div>
+            <div class="faq-a"><div data-i18n="faq.a5">
+              Да, встроенные механизмы предотвращают утечки и закрывают потенциальные каналы деанонимизации.
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download CTA -->
+  <section id="download" class="section">
+    <div class="container">
+      <div class="download glass reveal">
+        <div class="download-inner">
+          <span class="section-eyebrow" data-i18n="download.eyebrow">Готово к старту</span>
+          <h2 class="section-title" data-i18n="download.title">Скачайте PABLO VPN на ваши устройства</h2>
+          <p class="section-desc" data-i18n="download.desc">
+            Установите клиент и подключайтесь к защищённым серверам за пару секунд. Синхронизация по аккаунту — все устройства под защитой.
+          </p>
+          <div class="dl-actions">
+            <button class="btn btn-primary cta" data-i18n="download.cta.win">Скачать для Windows</button>
+            <button class="btn btn-primary cta" data-i18n="download.cta.mac">Скачать для macOS</button>
+            <button class="btn btn-outline" data-i18n="download.cta.ios">App Store</button>
+            <button class="btn btn-outline" data-i18n="download.cta.android">Google Play</button>
+            <span class="dl-badge"><i></i><span data-i18n="download.note">Доступна конфигурация для Linux</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <div class="logo" aria-hidden="true"></div>
+          <div class="brand-name">PABLO VPN</div>
+        </div>
+        <div class="footer-links">
+          <a href="#" data-i18n="footer.privacy">Политика конфиденциальности</a>
+          <a href="#" data-i18n="footer.terms">Условия использования</a>
+          <a href="#" data-i18n="footer.contact">Контакты</a>
+        </div>
+      </div>
+      <div class="copyright" data-i18n="footer.copy">
+        © 2025 PABLO VPN. Все права защищены.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script>
+    // -----------------------
+    // Smooth scroll to anchor
+    // -----------------------
+    document.querySelectorAll('[data-scroll]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(btn.getAttribute('data-scroll'));
+        if (target) {
+          const offsetTop = target.getBoundingClientRect().top + window.scrollY - 90;
+          window.scrollTo({ top: offsetTop, behavior: 'smooth' });
+        }
+      });
+    });
+
+    // -----------------------
+    // Hide header on scroll
+    // -----------------------
+    (function() {
+      const header = document.getElementById('header');
+      let lastY = window.scrollY;
+      let ticking = false;
+      function update() {
+        const y = window.scrollY;
+        const down = y > lastY;
+        lastY = y;
+        if (y > 180 && down) {
+          header.classList.add('header-hide');
+        } else {
+          header.classList.remove('header-hide');
+        }
+        ticking = false;
+      }
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          window.requestAnimationFrame(update);
+          ticking = true;
+        }
+      }, { passive: true });
+    })();
+
+    // -----------------------
+    // Theme toggle (light/dark)
+    // -----------------------
+    const root = document.documentElement;
+    const themeToggle = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('pablo-theme');
+    if (savedTheme) {
+      root.setAttribute('data-theme', savedTheme);
+    } else {
+      // Prefer system
+      const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+      root.setAttribute('data-theme', prefersLight ? 'light' : 'dark');
+    }
+    themeToggle.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.style.transition = 'background var(--dur-2) var(--ease-out), color var(--dur-2) var(--ease-out)';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('pablo-theme', next);
+      setTimeout(() => { root.style.transition = ''; }, 600);
+    });
+
+    // ---------------------------------
+    // IntersectionObserver: scroll reveal
+    // ---------------------------------
+    const revealEls = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    revealEls.forEach(el => observer.observe(el));
+
+    // -----------------------
+    // FAQ accordion
+    // -----------------------
+    document.querySelectorAll('.faq-item').forEach(item => {
+      const q = item.querySelector('.faq-q');
+      q.addEventListener('click', () => {
+        item.classList.toggle('open');
+      });
+    });
+
+    // -----------------------
+    // Language switch (RU/EN/UA)
+    // -----------------------
+    const i18n = {
+      ru: {
+        'nav.features': 'Преимущества',
+        'nav.pricing': 'Тарифы',
+        'nav.trust': 'Отзывы / FAQ',
+        'nav.download': 'Скачать',
+        'header.cta': 'Подключиться',
+        'hero.title': 'Мгновенная приватность и скорость без компромиссов',
+        'hero.subtitle': 'PABLO VPN — минималистичный и мощный VPN‑клиент. Один клик — и ваше соединение защищено, блокировки сняты, а скорость стабильна. Никакой лишней сложности.',
+        'hero.start': 'Начать',
+        'hero.more': 'Подробнее',
+        'hero.mock.title': 'PABLO VPN · Клиент',
+        'hero.mock.connected': 'Защита активна',
+        'hero.mock.speed': 'Скорость',
+        'hero.mock.lowLatency': 'Низкая задержка',
+        'hero.mock.noLimits': 'Без ограничений',
+        'hero.mock.security': 'Безопасность',
+        'hero.mock.encryption': 'Шифрование 256‑бит',
+        'hero.mock.nologs': 'Политика No‑Logs',
+        'hero.mock.killSwitch': 'Kill‑Switch',
+        'features.eyebrow': 'Почему PABLO VPN',
+        'features.title': 'Скорость, безопасность и простота',
+        'features.desc': 'Мы избавляем от лишних настроек. Всё работает из коробки: подключение за секунду, устойчивые сервера по всему миру, аккуратный интерфейс и защита уровня «включил и забыл».',
+        'features.speed.title': 'Сверхскорость',
+        'features.speed.text': 'Протоколы нового поколения и оптимизированные маршруты обеспечивают стабильную скорость без падений — стримы и игры идут гладко.',
+        'features.security.title': 'Надёжная защита',
+        'features.security.text': 'Современное шифрование, отсутствие логов и встроенный Kill‑Switch защищают вас от утечек и слежки.',
+        'features.simplicity.title': 'Максимальная простота',
+        'features.simplicity.text': 'Один понятный экран, быстрые кнопки и аккуратные подсказки — подключайтесь без лишних кликов, всё удобно и логично.',
+        'pricing.eyebrow': 'Тарифы',
+        'pricing.title': 'Прозрачная цена — без сюрпризов',
+        'pricing.desc': 'Выберите удобный план: помесячно для гибкости или годовой с выгодной скидкой. Оформление занимает минуту, отменить можно в любой момент.',
+        'pricing.monthly.name': 'Месячный план',
+        'pricing.monthly.price': '499 ₽',
+        'pricing.monthly.period': 'в месяц',
+        'pricing.monthly.cta': 'Купить месяц',
+        'pricing.monthly.trial': 'Попробовать',
+        'pricing.yearly.name': 'Годовой план',
+        'pricing.yearly.price': '3990 ₽',
+        'pricing.yearly.period': 'в год',
+        'pricing.yearly.cta': 'Купить год',
+        'pricing.yearly.trial': 'Попробовать',
+        'pricing.badge.flex': 'Гибкость',
+        'pricing.badge.save': 'Экономия',
+        'pricing.feat.unlimited': 'Безлимитный трафик',
+        'pricing.feat.servers': 'Сервера по всему миру',
+        'pricing.feat.support': 'Приоритетная поддержка',
+        'pricing.feat.discount': 'Скидка на продление',
+        'trust.eyebrow': 'Доверие',
+        'trust.title': 'Отзывы пользователей и FAQ',
+        'trust.desc': 'Мы внимательно относимся к обратной связи и прозрачности. Ниже — короткие отзывы и ответы на частые вопросы, чтобы вы чувствовали себя уверенно.',
+        'trust.t1.name': 'Александр',
+        'trust.t1.role': 'Фрилансер',
+        'trust.t1.text': '«Стабильный VPN для работы и стримов. Подключение буквально в один клик, скорость не падает — это редкость».',
+        'trust.t2.name': 'Мария',
+        'trust.t2.role': 'Студентка',
+        'trust.t2.text': '«Очень простой интерфейс. Ничего лишнего, всё ясно и понятно. Обожаю градиенты — выглядит космически!»',
+        'trust.t3.name': 'Олег',
+        'trust.t3.role': 'Геймер',
+        'trust.t3.text': '«Пинг стабилен, пакетные потери минимальные. Для вечерних каток — то, что нужно. Рекомендую».',
+        'trust.t4.name': 'Ирина',
+        'trust.t4.role': 'Маркетолог',
+        'trust.t4.text': '«Наконец-то VPN, который не мешает работе. Поддержка отвечает быстро, а годовая подписка недорогая».',
+        'faq.q1': 'Как работает политика No‑Logs?',
+        'faq.a1': 'Мы не сохраняем историю посещений, IP‑адреса или метаданные трафика. Сессии анонимны — аудит проводим регулярно.',
+        'faq.q2': 'Скорость падает при подключении?',
+        'faq.a2': 'Мы используем современные протоколы и оптимизацию маршрутов. В большинстве случаев скорость остаётся стабильной для стримов и игр.',
+        'faq.q3': 'На каких устройствах работает?',
+        'faq.a3': 'Приложения для Windows, macOS, iOS и Android. Также доступна конфигурация для Linux и роутеров.',
+        'faq.q4': 'Можно ли отменить подписку?',
+        'faq.a4': 'Да, отмена доступна в любой момент в личном кабинете. Оставшееся время будет активно до окончания оплаченного периода.',
+        'faq.q5': 'Есть защита от утечек DNS и WebRTC?',
+        'faq.a5': 'Да, встроенные механизмы предотвращают утечки и закрывают потенциальные каналы деанонимизации.',
+        'download.eyebrow': 'Готово к старту',
+        'download.title': 'Скачайте PABLO VPN на ваши устройства',
+        'download.desc': 'Установите клиент и подключайтесь к защищённым серверам за пару секунд. Синхронизация по аккаунту — все устройства под защитой.',
+        'download.cta.win': 'Скачать для Windows',
+        'download.cta.mac': 'Скачать для macOS',
+        'download.cta.ios': 'App Store',
+        'download.cta.android': 'Google Play',
+        'download.note': 'Доступна конфигурация для Linux',
+        'footer.privacy': 'Политика конфиденциальности',
+        'footer.terms': 'Условия использования',
+        'footer.contact': 'Контакты',
+        'footer.copy': '© 2025 PABLO VPN. Все права защищены.'
+      },
+      en: {
+        'nav.features': 'Features',
+        'nav.pricing': 'Pricing',
+        'nav.trust': 'Reviews / FAQ',
+        'nav.download': 'Download',
+        'header.cta': 'Get Started',
+        'hero.title': 'Instant privacy and speed without compromise',
+        'hero.subtitle': 'PABLO VPN is a minimal, powerful VPN client. One click and your connection is protected, access is open, and speed is steady.',
+        'hero.start': 'Start',
+        'hero.more': 'Learn more',
+        'hero.mock.title': 'PABLO VPN · Client',
+        'hero.mock.connected': 'Protection active',
+        'hero.mock.speed': 'Speed',
+        'hero.mock.lowLatency': 'Low latency',
+        'hero.mock.noLimits': 'No limits',
+        'hero.mock.security': 'Security',
+        'hero.mock.encryption': '256‑bit encryption',
+        'hero.mock.nologs': 'No‑Logs policy',
+        'hero.mock.killSwitch': 'Kill‑Switch',
+        'features.eyebrow': 'Why PABLO VPN',
+        'features.title': 'Speed, security and simplicity',
+        'features.desc': 'No unnecessary settings. It works out of the box: instant connection, global servers, a clean interface and set‑and‑forget protection.',
+        'features.speed.title': 'Ultra speed',
+        'features.speed.text': 'Next‑gen protocols and optimized routes deliver stable speeds — streams and games run smoothly.',
+        'features.security.title': 'Reliable protection',
+        'features.security.text': 'Modern encryption, no logs, and a built‑in kill switch protect you from leaks and tracking.',
+        'features.simplicity.title': 'Maximum simplicity',
+        'features.simplicity.text': 'A single clear screen, quick actions and neat hints — connect without friction.',
+        'pricing.eyebrow': 'Pricing',
+        'pricing.title': 'Transparent pricing — no surprises',
+        'pricing.desc': 'Choose flexible monthly or value annual. Checkout takes a minute, cancel anytime.',
+        'pricing.monthly.name': 'Monthly plan',
+        'pricing.monthly.price': '€6.49',
+        'pricing.monthly.period': 'per month',
+        'pricing.monthly.cta': 'Buy monthly',
+        'pricing.monthly.trial': 'Try',
+        'pricing.yearly.name': 'Annual plan',
+        'pricing.yearly.price': '€49',
+        'pricing.yearly.period': 'per year',
+        'pricing.yearly.cta': 'Buy annual',
+        'pricing.yearly.trial': 'Try',
+        'pricing.badge.flex': 'Flexible',
+        'pricing.badge.save': 'Save',
+        'pricing.feat.unlimited': 'Unlimited bandwidth',
+        'pricing.feat.servers': 'Worldwide servers',
+        'pricing.feat.support': 'Priority support',
+        'pricing.feat.discount': 'Renewal discount',
+        'trust.eyebrow': 'Trust',
+        'trust.title': 'User reviews and FAQ',
+        'trust.desc': 'We value feedback and transparency. Short reviews and common answers below so you can feel confident.',
+        'trust.t1.name': 'Alexander',
+        'trust.t1.role': 'Freelancer',
+        'trust.t1.text': '“Stable VPN for work and streams. One‑click connect, speed stays solid — rare to see.”',
+        'trust.t2.name': 'Maria',
+        'trust.t2.role': 'Student',
+        'trust.t2.text': '“Super simple interface. Nothing extra. I love the gradients — looks cosmic!”',
+        'trust.t3.name': 'Oleg',
+        'trust.t3.role': 'Gamer',
+        'trust.t3.text': '“Ping is stable, packet loss minimal. Perfect for evening matches. Recommended.”',
+        'trust.t4.name': 'Irina',
+        'trust.t4.role': 'Marketer',
+        'trust.t4.text': '“Finally a VPN that doesn’t get in the way. Support is quick, annual plan is affordable.”',
+        'faq.q1': 'How does the No‑Logs policy work?',
+        'faq.a1': 'We don’t store browsing history, IP addresses, or traffic metadata. Sessions are anonymous — we run regular audits.',
+        'faq.q2': 'Does speed drop when connected?',
+        'faq.a2': 'We use modern protocols and route optimization. In most cases speed remains steady for streaming and gaming.',
+        'faq.q3': 'Which devices are supported?',
+        'faq.a3': 'Apps for Windows, macOS, iOS, and Android. Configurations available for Linux and routers.',
+        'faq.q4': 'Can I cancel my subscription?',
+        'faq.a4': 'Yes, anytime from your account. Remaining time stays active until the end of the billing period.',
+        'faq.q5': 'Do you prevent DNS and WebRTC leaks?',
+        'faq.a5': 'Yes, built‑in mechanisms prevent leaks and close potential de‑anonymization channels.',
+        'download.eyebrow': 'Ready to start',
+        'download.title': 'Download PABLO VPN for your devices',
+        'download.desc': 'Install the client and connect to secure servers in seconds. Account sync keeps all devices protected.',
+        'download.cta.win': 'Download for Windows',
+        'download.cta.mac': 'Download for macOS',
+        'download.cta.ios': 'App Store',
+        'download.cta.android': 'Google Play',
+        'download.note': 'Linux configuration available',
+        'footer.privacy': 'Privacy policy',
+        'footer.terms': 'Terms of use',
+        'footer.contact': 'Contact',
+        'footer.copy': '© 2025 PABLO VPN. All rights reserved.'
+      },
+      uk: {
+        'nav.features': 'Переваги',
+        'nav.pricing': 'Тарифи',
+        'nav.trust': 'Відгуки / FAQ',
+        'nav.download': 'Завантажити',
+        'header.cta': 'Почати',
+        'hero.title': 'Миттєва приватність і швидкість без компромісів',
+        'hero.subtitle': 'PABLO VPN — мінімалістичний та потужний VPN‑клієнт. Один клік — і ваше зʼєднання захищено, доступ відкрито, а швидкість стабільна.',
+        'hero.start': 'Почати',
+        'hero.more': 'Дізнатися більше',
+        'hero.mock.title': 'PABLO VPN · Клієнт',
+        'hero.mock.connected': 'Захист активний',
+        'hero.mock.speed': 'Швидкість',
+        'hero.mock.lowLatency': 'Низька затримка',
+        'hero.mock.noLimits': 'Без обмежень',
+        'hero.mock.security': 'Безпека',
+        'hero.mock.encryption': '256‑бітне шифрування',
+        'hero.mock.nologs': 'Політика No‑Logs',
+        'hero.mock.killSwitch': 'Kill‑Switch',
+        'features.eyebrow': 'Чому PABLO VPN',
+        'features.title': 'Швидкість, безпека та простота',
+        'features.desc': 'Без зайвих налаштувань. Працює «з коробки»: миттєве підключення, глобальні сервери, чистий інтерфейс і захист — увімкнув та забув.',
+        'features.speed.title': 'Надшвидкість',
+        'features.speed.text': 'Протоколи нового покоління та оптимізовані маршрути забезпечують стабільну швидкість — стрими та ігри йдуть плавно.',
+        'features.security.title': 'Надійний захист',
+        'features.security.text': 'Сучасне шифрування, відсутність логів і вбудований Kill‑Switch захищають від витоків і стеження.',
+        'features.simplicity.title': 'Максимальна простота',
+        'features.simplicity.text': 'Один зрозумілий екран, швидкі дії та акуратні підказки — підключайтесь без зайвих кліків.',
+        'pricing.eyebrow': 'Тарифи',
+        'pricing.title': 'Прозора ціна — без сюрпризів',
+        'pricing.desc': 'Обирайте гнучку щомісячну або вигідну річну підписку. Оформлення за хвилину, скасувати можна будь-коли.',
+        'pricing.monthly.name': 'Місячний план',
+        'pricing.monthly.price': '199 ₴',
+        'pricing.monthly.period': 'на місяць',
+        'pricing.monthly.cta': 'Купити місяць',
+        'pricing.monthly.trial': 'Спробувати',
+        'pricing.yearly.name': 'Річний план',
+        'pricing.yearly.price': '1490 ₴',
+        'pricing.yearly.period': 'на рік',
+        'pricing.yearly.cta': 'Купити рік',
+        'pricing.yearly.trial': 'Спробувати',
+        'pricing.badge.flex': 'Гнучкість',
+        'pricing.badge.save': 'Економія',
+        'pricing.feat.unlimited': 'Безлімітний трафік',
+        'pricing.feat.servers': 'Сервери по всьому світу',
+        'pricing.feat.support': 'Пріоритетна підтримка',
+        'pricing.feat.discount': 'Знижка на продовження',
+        'trust.eyebrow': 'Довіра',
+        'trust.title': 'Відгуки користувачів і FAQ',
+        'trust.desc': 'Ми цінуємо зворотний звʼязок і прозорість. Нижче — короткі відгуки та відповіді на часті питання.',
+        'trust.t1.name': 'Олександр',
+        'trust.t1.role': 'Фрилансер',
+        'trust.t1.text': '«Стабільний VPN для роботи та стримів. Підключення в один клік, швидкість тримається — рідкість».',
+        'trust.t2.name': 'Марія',
+        'trust.t2.role': 'Студентка',
+        'trust.t2.text': '«Дуже простий інтерфейс. Нічого зайвого. Обожнюю градієнти — виглядає космічно!»',
+        'trust.t3.name': 'Олег',
+        'trust.t3.role': 'Геймер',
+        'trust.t3.text': '«Пінг стабільний, втрата пакетів мінімальна. Для вечірніх матчів — саме те».',
+        'trust.t4.name': 'Ірина',
+        'trust.t4.role': 'Маркетолог',
+        'trust.t4.text': '«Нарешті VPN, який не заважає роботі. Підтримка швидка, річна підписка доступна».',
+        'faq.q1': 'Як працює політика No‑Logs?',
+        'faq.a1': 'Ми не зберігаємо історію відвідувань, IP‑адреси чи метадані трафіку. Сесії анонімні — ми проводимо регулярні аудити.',
+        'faq.q2': 'Чи падає швидкість при підключенні?',
+        'faq.a2': 'Ми використовуємо сучасні протоколи і оптимізацію маршрутів. У більшості випадків швидкість залишається стабільною для стримінгу та ігор.',
+        'faq.q3': 'На яких пристроях працює?',
+        'faq.a3': 'Додатки для Windows, macOS, iOS та Android. Доступні конфігурації для Linux і роутерів.',
+        'faq.q4': 'Чи можна скасувати підписку?',
+        'faq.a4': 'Так, будь-коли в акаунті. Залишок часу активний до кінця оплачуваного періоду.',
+        'faq.q5': 'Чи є захист від витоків DNS та WebRTC?',
+        'faq.a5': 'Так, вбудовані механізми запобігають витокам і закривають потенційні канали деанонімізації.',
+        'download.eyebrow': 'Готові почати',
+        'download.title': 'Завантажте PABLO VPN на ваші пристрої',
+        'download.desc': 'Встановіть клієнт та підключайтеся до захищених серверів за лічені секунди. Синхронізація за акаунтом — усі пристрої під захистом.',
+        'download.cta.win': 'Завантажити для Windows',
+        'download.cta.mac': 'Завантажити для macOS',
+        'download.cta.ios': 'App Store',
+        'download.cta.android': 'Google Play',
+        'download.note': 'Доступна конфігурація для Linux',
+        'footer.privacy': 'Політика конфіденційності',
+        'footer.terms': 'Умови використання',
+        'footer.contact': 'Контакти',
+        'footer.copy': '© 2025 PABLO VPN. Всі права захищені.'
+      }
+    };
+
+    function applyLanguage(lang) {
+      document.documentElement.lang = lang === 'uk' ? 'uk' : lang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        const text = i18n[lang][key];
+        if (typeof text === 'string') el.textContent = text;
+      });
+      localStorage.setItem('pablo-lang', lang);
+      document.querySelectorAll('.segmented .seg').forEach(seg => {
+        seg.classList.toggle('active', seg.getAttribute('data-lang') === lang);
+        seg.setAttribute('aria-selected', seg.classList.contains('active'));
+      });
+    }
+
+    const savedLang = localStorage.getItem('pablo-lang') || 'ru';
+    applyLanguage(savedLang);
+    document.querySelectorAll('.segmented .seg').forEach(seg => {
+      seg.addEventListener('click', () => applyLanguage(seg.getAttribute('data-lang')));
+    });
+
+    // -----------------------
+    // Micro-interactions
+    // -----------------------
+    // Ripple-lite for primary buttons
+    function addRipple(e) {
+      const btn = e.currentTarget;
+      const rect = btn.getBoundingClientRect();
+      const ripple = document.createElement('span');
+      const size = Math.max(rect.width, rect.height);
+      ripple.style.position = 'absolute';
+      ripple.style.width = ripple.style.height = size + 'px';
+      ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+      ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+      ripple.style.borderRadius = '50%';
+      ripple.style.background = 'radial-gradient(circle, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0) 60%)';
+      ripple.style.pointerEvents = 'none';
+      ripple.style.transform = 'scale(0)';
+      ripple.style.opacity = '0.9';
+      ripple.style.transition = 'transform 600ms var(--ease-out), opacity 600ms var(--ease-out)';
+      btn.appendChild(ripple);
+      requestAnimationFrame(() => {
+        ripple.style.transform = 'scale(1)';
+        ripple.style.opacity = '0';
+      });
+      setTimeout(() => ripple.remove(), 650);
+    }
+    document.querySelectorAll('.btn-primary').forEach(btn => {
+      btn.addEventListener('click', addRipple);
+    });
+
+    // Hover parallax for device mock
+    (function() {
+      const device = document.querySelector('.device');
+      if (!device) return;
+      let rect;
+      function updateRect() { rect = device.getBoundingClientRect(); }
+      updateRect();
+      window.addEventListener('resize', updateRect);
+      device.addEventListener('mousemove', (e) => {
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        const rotateX = -y * 6;
+        const rotateY = x * 8;
+        device.style.transform = `perspective(900px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-2px)`;
+      });
+      device.addEventListener('mouseleave', () => {
+        device.style.transform = `perspective(900px) rotateX(6deg) rotateY(-8deg)`;
+      });
+    })();
+  </script>
+</body>
+</html>
